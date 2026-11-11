@@ -12,11 +12,11 @@ AGScoring does not collect, store, sell or share your personal information. The 
 
 ## What the App Stores, and Where
 
-Your rounds, scores, players, leagues and courses are stored on your device and in your own iCloud account using Apple's CloudKit. Only you, and the people you choose to share a league with, can see them. Names are whatever you enter for players; the app never asks for phone numbers, email addresses, contacts or photos.
+Your rounds, scores, players, squads and courses are stored on your device and in your own iCloud account using Apple's CloudKit. Only you, and the people you choose to share a squad with, can see them. Names are whatever you enter for players; the app never asks for phone numbers, email addresses, contacts or photos.
 
-## Shared Leagues
+## Shared Squads
 
-Leagues are shared using iCloud sharing. League members can see the player names, rounds, scores and game results in that league. The developer cannot.
+Squads are shared using iCloud sharing. Squad members can see the player names, rounds, scores and game results in that squad. The developer cannot.
 
 ## Course Search
 
@@ -32,7 +32,7 @@ It does not use your location. It has no advertising, no analytics and no tracki
 
 ## Deleting Your Data
 
-Delete the app and remove its data in Settings > [your name] > iCloud > Manage Storage. Leaving or deleting a shared league removes your access to it.
+Delete the app and remove its data in Settings > [your name] > iCloud > Manage Storage. Leaving or deleting a shared squad removes your access to it.
 
 ## Children
 
