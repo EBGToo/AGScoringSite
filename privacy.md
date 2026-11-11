@@ -1,4 +1,5 @@
 ---
+layout: default
 title: AGScoring Privacy Policy
 permalink: /agscoring/privacy
 ---
