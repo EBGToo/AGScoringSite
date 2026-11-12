@@ -1,14 +1,14 @@
 ---
 layout: default
-title: AGScoring Privacy Policy
+title: AG Scoring Privacy Policy
 permalink: /agscoring/privacy
 ---
 
-# AGScoring Privacy Policy
+# AG Scoring Privacy Policy
 
-*Effective November 10, 2026*
+*Updated: November 11, 2026*
 
-AGScoring does not collect, store, sell or share your personal information. The developer has no servers and never sees your data.
+AG Scoring does not collect, store, sell or share your personal information. The developer has no servers and never sees your data.
 
 ## What the App Stores, and Where
 
@@ -36,11 +36,11 @@ Delete the app and remove its data in Settings > [your name] > iCloud > Manage S
 
 ## Children
 
-AGScoring is not directed at children under 13 and collects no information from them.
+AG Scoring is not directed at children under 13 and collects no information from them.
 
 ## Changes
 
-Any changes to this policy will be posted with a new effective date.
+Any changes to this policy will be posted here with a new "Updated" date.
 
 ## Contact
 
