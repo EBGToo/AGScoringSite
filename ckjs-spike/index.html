@@ -1,0 +1,166 @@
+<!-- ckjs-spike/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AG Scoring CloudKit JS Spike</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 1rem; max-width: 60rem; }
+    input { width: 100%; padding: 0.5rem; font-size: 1rem; box-sizing: border-box; }
+    button { margin: 0.5rem 0.5rem 0.5rem 0; padding: 0.5rem 1rem; font-size: 1rem; }
+    pre { background: #f4f4f4; padding: 0.5rem; overflow-x: auto; font-size: 0.8rem; }
+    h3 { margin-top: 1.5rem; }
+    #log { white-space: pre-wrap; }
+  </style>
+  <script src="https://cdn.apple-cloudkit.com/ck/2/cloudkit.js"></script>
+</head>
+<body>
+  <h1>AG Scoring CloudKit JS Spike</h1>
+
+  <div id="apple-sign-in-button"></div>
+  <div id="apple-sign-out-button"></div>
+  <p id="user">Not signed in.</p>
+
+  <label for="shareURL">Share link</label>
+  <input id="shareURL" placeholder="https://www.icloud.com/share/...">
+  <button id="acceptButton" disabled>Accept share</button>
+  <button id="listButton" disabled>List shared zones</button>
+
+  <div id="results"></div>
+
+  <h3>Log</h3>
+  <pre id="log"></pre>
+
+  <script>
+    const CONTAINER_ID = 'iCloud.com.agdogfights.AGData.r02';
+    const API_TOKEN    = 'a5e726759a13cbdc212beea962d5b5c2069efcac36f0f24885a970734ef28dbd';
+    const ENVIRONMENT  = 'development';
+
+    function log (message, object) {
+      const text = object === undefined ? message : message + ' ' + JSON.stringify (object, null, 2);
+      document.getElementById ('log').textContent += text + '\n';
+      console.log (message, object);
+    }
+
+    function logError (where, error) {
+      log ('ERROR in ' + where + ':', {
+        ckErrorCode: error && error.ckErrorCode,
+        reason: error && error.reason,
+        serverErrorCode: error && error.serverErrorCode,
+        message: error && error.message
+      });
+    }
+
+    // https://www.icloud.com/share/<shortGUID>#Title  ->  <shortGUID>
+    function shortGUIDFromURL (url) {
+      const match = url.trim ().match (/\/share\/([^\/#?]+)/);
+      return match ? match[1] : url.trim ();
+    }
+
+    CloudKit.configure ({
+      containers: [{
+        containerIdentifier: CONTAINER_ID,
+        environment: ENVIRONMENT,
+        apiTokenAuth: {
+          apiToken: API_TOKEN,
+          persist: true,
+          signInButton:  { id: 'apple-sign-in-button',  theme: 'black' },
+          signOutButton: { id: 'apple-sign-out-button', theme: 'black' }
+        }
+      }]
+    });
+
+    const container = CloudKit.getDefaultContainer ();
+    const sharedDB  = container.sharedCloudDatabase;
+
+    function signedIn (userIdentity) {
+      document.getElementById ('user').textContent =
+        'Signed in: ' + (userIdentity.userRecordName || '(unknown)');
+      document.getElementById ('acceptButton').disabled = false;
+      document.getElementById ('listButton').disabled = false;
+      log ('Signed in', userIdentity);
+      container.whenUserSignsOut ().then (signedOut);
+    }
+
+    function signedOut () {
+      document.getElementById ('user').textContent = 'Not signed in.';
+      document.getElementById ('acceptButton').disabled = true;
+      document.getElementById ('listButton').disabled = true;
+      log ('Signed out');
+      container.whenUserSignsIn ().then (signedIn).catch (e => logError ('whenUserSignsIn', e));
+    }
+
+    container.setUpAuth ()
+      .then (userIdentity => userIdentity ? signedIn (userIdentity) : signedOut ())
+      .catch (e => logError ('setUpAuth', e));
+
+    // Accept the share, then show the zone it points at
+    document.getElementById ('acceptButton').onclick = async () => {
+      const shortGUID = shortGUIDFromURL (document.getElementById ('shareURL').value);
+      log ('Accepting shortGUID ' + shortGUID);
+      try {
+        const response = await container.acceptShares (shortGUID);
+        if (response.hasErrors) { logError ('acceptShares', response.errors[0]); return; }
+        log ('acceptShares results', response.results);
+        await listZones ();
+      } catch (e) { logError ('acceptShares', e); }
+    };
+
+    document.getElementById ('listButton').onclick = () => listZones ();
+
+    // Every zone the user can see in their shared database (accepted shares)
+    async function listZones () {
+      try {
+        const response = await sharedDB.fetchAllRecordZones ();
+        if (response.hasErrors) { logError ('fetchAllRecordZones', response.errors[0]); return; }
+        log ('Shared zones', response.zones.map (z => z.zoneID));
+        document.getElementById ('results').innerHTML = '';
+        for (const zone of response.zones) {
+          await showZone (zone.zoneID);
+        }
+      } catch (e) { logError ('fetchAllRecordZones', e); }
+    }
+
+    // All records in one zone, paging with the sync token, grouped by record type
+    async function showZone (zoneID) {
+      const records = [];
+      let syncToken  = undefined;
+      let moreComing = true;
+      try {
+        while (moreComing) {
+          const response = await sharedDB.fetchRecordZoneChanges ([{ zoneID: zoneID, syncToken: syncToken }]);
+          if (response.hasErrors) { logError ('fetchRecordZoneChanges', response.errors[0]); return; }
+          const zone = response.zones[0];
+          records.push (...zone.records);
+          syncToken  = zone.syncToken;
+          moreComing = zone.moreComing;
+        }
+      } catch (e) { logError ('fetchRecordZoneChanges', e); return; }
+
+      const byType = {};
+      for (const record of records) {
+        (byType[record.recordType] = byType[record.recordType] || []).push (record);
+      }
+
+      const section = document.createElement ('div');
+      section.innerHTML = '<h3>Zone ' + zoneID.zoneName + ' (owner ' + zoneID.ownerRecordName + ')</h3>' +
+        '<p>' + records.length + ' records: ' +
+        Object.keys (byType).map (t => t + ' ' + byType[t].length).join (', ') + '</p>';
+
+      for (const type of Object.keys (byType).sort ()) {
+        const details = document.createElement ('details');
+        const pre = document.createElement ('pre');
+        details.innerHTML = '<summary>' + type + ' (' + byType[type].length + ')</summary>';
+        pre.textContent = JSON.stringify (byType[type].map (r => ({
+          recordName: r.recordName,
+          fields: Object.fromEntries (Object.entries (r.fields || {}).map (([k, v]) => [k, v.value]))
+        })), null, 2);
+        details.appendChild (pre);
+        section.appendChild (details);
+      }
+      document.getElementById ('results').appendChild (section);
+    }
+  </script>
+</body>
+</html>
