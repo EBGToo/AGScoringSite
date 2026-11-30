@@ -102,8 +102,11 @@
       try {
         const response = await container.acceptShares (shortGUID);
         if (response.hasErrors) { logError ('acceptShares', response.errors[0]); return; }
-        log ('acceptShares results', response.results);
-        await listZones ();
+        const result = response.results[0];
+        log ('acceptShares', { databaseScope: result.databaseScope, participantType: result.participantType, zoneID: result.zoneID });
+        document.getElementById ('results').innerHTML = '';
+        const database = result.databaseScope === 'PRIVATE' ? container.privateCloudDatabase : sharedDB;
+        await showZone (result.zoneID, database);
       } catch (e) { logError ('acceptShares', e); }
     };
 
@@ -123,13 +126,13 @@
     }
 
     // All records in one zone, paging with the sync token, grouped by record type
-    async function showZone (zoneID) {
+    async function showZone (zoneID, database = sharedDB) {
       const records = [];
       let syncToken  = undefined;
       let moreComing = true;
       try {
         while (moreComing) {
-          const response = await sharedDB.fetchRecordZoneChanges ([{ zoneID: zoneID, syncToken: syncToken }]);
+	  const response = await database.fetchRecordZoneChanges ([{ zoneID: zoneID, syncToken: syncToken }]);
           if (response.hasErrors) { logError ('fetchRecordZoneChanges', response.errors[0]); return; }
           const zone = response.zones[0];
           records.push (...zone.records);
