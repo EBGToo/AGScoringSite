@@ -20,7 +20,7 @@ Squads are shared using iCloud sharing. Squad members can see the player names, 
 
 ## Course Search
 
-When you search for a course, your search text is sent to our course data provider, GolfAPI.io, to return matching courses. No account or personal information is sent with it.
+When you search for a course, your search text is sent to a third-party course data service to return matching courses. No account or personal information is sent with it.
 
 ## Purchases
 
@@ -44,4 +44,4 @@ Any changes to this policy will be posted here with a new "Updated" date.
 
 ## Contact
 
-[agscoring@icloud.com](mailto:agscoring@icloud.com)
+[support@agscoring.com](mailto:support@agscoring.com)
