@@ -7,3 +7,8 @@ Placeholder folders for marketing assets. Nothing here ships inside the app.
 - `assets/og-image.png` — 1200 x 630 preview image for links shared in Messages and social apps.
 
 The site is plain HTML and CSS with no build step. Upload the repository folder (without `.git`) to Cloudflare Pages by Direct Upload.
+
+## App Store Connect URLs
+
+- Privacy Policy URL: `https://agscoring.com/privacy/`
+- License agreement: AG Scoring uses Apple's Standard EULA (`https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`), so no custom EULA is needed.
