@@ -12,16 +12,19 @@
   <meta property="og:site_name" content="AG Scoring">
   <meta name="theme-color" content="#1b5e3a">
   <link rel="canonical" href="https://agscoring.com/">
-  <!-- PLACEHOLDER FAVICON: replace with favicons derived from the final app icon (issue #4). -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container">
     <a class="brand" href="/">
-      <!-- PLACEHOLDER APP ICON: replace this inline SVG with the final app icon (e.g. <img src="/assets/icon/icon.png" alt="">) once issue #4 is settled. -->
-      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b5e3a"/><path d="M24 12v40" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><path d="M26 13l20 7-20 7z" fill="#f4f6f4"/><ellipse cx="30" cy="53" rx="14" ry="3.5" fill="#14472c"/></svg>
+      <picture>
+        <source srcset="/assets/icon/agscoring-mark-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="/assets/icon/agscoring-mark-light.svg" alt="" width="36" height="36">
+      </picture>
       AG Scoring
     </a>
     <nav class="site-nav" aria-label="Main">
